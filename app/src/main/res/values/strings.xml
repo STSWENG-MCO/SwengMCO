@@ -616,6 +616,27 @@
 
     <!-- Shareable summary-card export -->
     <string name="share_card_avg_reps">avg %1$s reps</string>
+    <string name="share_custom_customize">Customize</string>
+    <string name="share_custom_hide">Hide options</string>
+    <string name="share_custom_reset">Reset to defaults</string>
+    <string name="share_custom_background">Background</string>
+    <string name="share_custom_text">Text</string>
+    <string name="share_custom_show">Show</string>
+    <string name="share_custom_details">Details</string>
+    <string name="share_custom_number">Big number</string>
+    <string name="share_bg_dark">Dark</string>
+    <string name="share_bg_lime">Lime</string>
+    <string name="share_bg_light">Light</string>
+    <string name="share_bg_clear">Clear</string>
+    <string name="share_tone_light">Light text</string>
+    <string name="share_tone_dark">Dark text</string>
+    <string name="share_metric_pace">Pace</string>
+    <string name="share_detail_date">Date</string>
+    <string name="share_detail_start_time">Start time</string>
+    <string name="share_detail_records">Records</string>
+    <string name="share_detail_exercises">Exercises</string>
+    <string name="share_detail_logez_mark">LogEZ mark</string>
+    <string name="share_detail_hide_route_ends">Hide route ends</string>
     <string name="share_sheet_title">Share summary</string>
     <string name="share_action">Share image</string>
     <string name="share_export_failed">Couldn\'t create the image. Nothing was shared — try again.</string>
