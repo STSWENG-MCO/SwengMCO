@@ -180,16 +180,19 @@ class SummaryRecordsSlideTest {
         )
 
     private fun assertOverviewContentShown(state: WorkoutSummaryUiState) {
-        compose.onNodeWithText(string(R.string.summary_title)).assertIsDisplayed()
+        // W4-01b: the strength overview is the share card, so the heading is its upper-cased eyebrow,
+        // the duration is labelled "Time", and the volume's unit is a separate span after a space.
+        val volumeValue = formatSummaryVolume(state.totalVolumeKg, state.weightUnit).takeWhile { it.isDigit() || it == ',' || it == '.' }
+        compose.onNodeWithText(string(R.string.summary_title), ignoreCase = true).assertIsDisplayed()
         compose.onNodeWithText(state.title).assertIsDisplayed()
-        compose.onNodeWithText(formatSummaryVolume(state.totalVolumeKg, state.weightUnit)).assertExists()
+        compose.onNodeWithText(volumeValue, substring = true).assertExists()
         compose.onNodeWithText(state.completedSetCount.toString()).assertExists()
         compose.onNodeWithText(state.totalReps.toString()).assertExists()
         compose.onNodeWithText("1h 2m").assertExists()
         compose.onNodeWithText(string(R.string.summary_volume), ignoreCase = true).assertExists()
         compose.onNodeWithText(string(R.string.summary_sets), ignoreCase = true).assertExists()
         compose.onNodeWithText(string(R.string.summary_reps), ignoreCase = true).assertExists()
-        compose.onNodeWithText(string(R.string.summary_duration), ignoreCase = true).assertExists()
+        compose.onNodeWithText(string(R.string.share_card_time), ignoreCase = true).assertExists()
     }
 
     @Test

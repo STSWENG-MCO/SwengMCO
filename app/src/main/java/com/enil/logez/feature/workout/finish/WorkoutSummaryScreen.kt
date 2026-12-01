@@ -110,7 +110,14 @@ fun WorkoutSummaryScreen(
         // fixed underneath so they're reachable from any slide.
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             Column(modifier = Modifier.fillMaxSize()) {
-                SummaryPager(slides = uiState.summarySlides(), modifier = Modifier.weight(1f)) { slide ->
+                SummaryPager(
+                    slides = uiState.summarySlides(),
+                    modifier = Modifier.weight(1f),
+                    // Left out when the slide has a live map, which can't fade or scale with its page.
+                    animateSlide = { slide ->
+                        slide != SummarySlide.OVERVIEW || (!uiState.isGpsTracked && uiState.routePoints.isEmpty())
+                    },
+                ) { slide ->
                     if (uiState.isGpsTracked) {
                         GpsSummarySlide(slide, uiState, onOpenMap = { showFullMap = true })
                     } else {
