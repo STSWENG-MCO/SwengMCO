@@ -200,4 +200,6 @@ interface WorkoutShareEntryPoint {
     fun appLogger(): AppLogger
 
     fun shareTemplateRepository(): ShareTemplateRepository
+
+    fun shareBackgroundController(): ShareBackgroundController
 }

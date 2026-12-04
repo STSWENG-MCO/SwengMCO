@@ -59,6 +59,8 @@ internal fun ShareCustomizationControls(
     onCustomize: (ShareCustomization) -> Unit,
     onReset: () -> Unit,
     modifier: Modifier = Modifier,
+    /** W5-01: a background photo is in use, so the text colour matters whatever the ground is. */
+    hasPhoto: Boolean = false,
 ) {
     val customization = choice.customization
     val isDefault = customization == ShareTemplateRegistry.defaultChoice(kind).customization
@@ -74,7 +76,7 @@ internal fun ShareCustomizationControls(
             }
         }
 
-        if (customization.background.usesTextTone()) {
+        if (customization.background.usesTextTone() || hasPhoto) {
             ChipSection(R.string.share_custom_text) {
                 ShareTextTone.entries.forEach { tone ->
                     FilterChip(

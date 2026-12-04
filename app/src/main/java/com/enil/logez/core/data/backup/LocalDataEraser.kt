@@ -3,6 +3,7 @@ package com.enil.logez.core.data.backup
 import android.content.Context
 import com.enil.logez.core.common.AppLogger
 import com.enil.logez.core.data.dao.BackupDao
+import com.enil.logez.core.data.media.ShareBackgroundStore
 import com.enil.logez.core.data.seed.SeedManager
 import com.enil.logez.core.domain.WidgetRefresher
 import com.enil.logez.core.domain.model.UserSettings
@@ -122,7 +123,7 @@ internal fun deleteMediaAndCache(
     filesDir: File,
     cacheDir: File,
 ) {
-    listOf(BackupWriter.PROGRESS_PHOTOS_DIR, BackupWriter.EXERCISE_MEDIA_DIR).forEach { name ->
+    listOf(BackupWriter.PROGRESS_PHOTOS_DIR, BackupWriter.EXERCISE_MEDIA_DIR, ShareBackgroundStore.DIR).forEach { name ->
         File(filesDir, name).deleteRecursively()
         File(filesDir, "$name.old").deleteRecursively()
     }

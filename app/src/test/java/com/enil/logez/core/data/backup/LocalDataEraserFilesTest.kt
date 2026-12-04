@@ -23,6 +23,8 @@ class LocalDataEraserFilesTest {
         File(filesDir, "progress_photos/a.jpg").writeText("x")
         File(filesDir, "exercise_media").mkdirs()
         File(filesDir, "exercise_media/b.jpg").writeText("x")
+        File(filesDir, "share_background").mkdirs()
+        File(filesDir, "share_background/bg.jpg").writeText("x")
         File(cacheDir, "shared_images").mkdirs()
         File(cacheDir, "shared_images/summary.png").writeText("x")
         File(cacheDir, "capture.jpg").writeText("x")
@@ -44,6 +46,7 @@ class LocalDataEraserFilesTest {
 
         assertFalse(File(filesDir, "progress_photos").exists())
         assertFalse(File(filesDir, "exercise_media").exists())
+        assertFalse("the share background photo goes too", File(filesDir, "share_background").exists())
         assertEquals(0, cacheDir.listFiles()!!.size)
         assertTrue("the cache directory itself stays", cacheDir.isDirectory)
         assertTrue("only media and cache are deleted", unrelated.exists())
