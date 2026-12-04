@@ -27,6 +27,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -89,6 +90,8 @@ fun ShareSummaryDialog(
     var menuExpanded by remember { mutableStateOf(false) }
     val graphicsLayer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
+    val templateState = rememberShareTemplateState(data.workoutKind())
+    val shownData = data.copy(choice = templateState.choice)
 
     val performShare: () -> Unit = {
         scope.launch {
@@ -166,7 +169,35 @@ fun ShareSummaryDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                ScaledCardPreview(data, ShareCardFormat.STORY, graphicsLayer, Modifier.padding(top = Spacing.md))
+                ScaledCardPreview(shownData, ShareCardFormat.STORY, graphicsLayer, Modifier.padding(top = Spacing.md))
+
+                val options = shownData.selectableTemplates()
+                if (options.size > 1) {
+                    ShareTemplatePicker(
+                        options = options,
+                        selected = shownData.resolvedChoice().template,
+                        onSelect = templateState.select,
+                        modifier = Modifier.padding(top = Spacing.sm),
+                    )
+                }
+
+                // W4-02: customization lives behind one toggle so the preview and Share button stay
+                // in view by default. Every change saves immediately and the preview above follows.
+                var customizing by rememberSaveable { mutableStateOf(false) }
+                TextButton(
+                    onClick = { customizing = !customizing },
+                    modifier = Modifier.padding(top = Spacing.xs),
+                ) {
+                    Text(stringResource(if (customizing) R.string.share_custom_hide else R.string.share_custom_customize))
+                }
+                if (customizing) {
+                    ShareCustomizationControls(
+                        kind = shownData.workoutKind(),
+                        choice = shownData.resolvedChoice(),
+                        onCustomize = templateState.customize,
+                        onReset = templateState.resetCustomization,
+                    )
+                }
 
                 // Single status slot: at most one message, and the latest action's outcome wins.
                 when (status) {

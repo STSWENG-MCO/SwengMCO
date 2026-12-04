@@ -59,7 +59,7 @@ check whether an existing calculator already does something close to what you ne
 
 ## Testing conventions
 
-Tests live in `app/src/test/` (JUnit4 + Robolectric; no instrumented/`androidTest` suite exists yet).
+Tests live in `app/src/test/` (JUnit4 + Robolectric) and `app/src/androidTest/` (instrumented Compose UI smoke tests run via Android Test Orchestrator on the `api26` and `api36` Gradle Managed Devices via `./gradlew :app:qaDevicesGroupDebugAndroidTest`).
 This codebase favors **hand-written in-memory fakes** (`app/src/test/java/com/enil/logez/fakes/`)
 over a mocking framework — a `FakeXRepository` implementing the same domain interface as the real
 one, backed by an in-memory `MutableStateFlow`/list. Match this pattern for new repository tests
