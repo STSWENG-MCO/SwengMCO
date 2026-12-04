@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -91,7 +92,14 @@ fun ShareSummaryDialog(
     val graphicsLayer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
     val templateState = rememberShareTemplateState(data.workoutKind())
-    val shownData = data.copy(choice = templateState.choice)
+    val backgroundState = rememberShareBackgroundState()
+    var photoFailed by remember { mutableStateOf(false) }
+    // The system photo picker: no storage permission needed, and the app only ever sees the one image.
+    val photoPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) backgroundState.choose(uri) { worked -> photoFailed = !worked }
+        }
+    val shownData = data.copy(choice = templateState.choice, backgroundImage = backgroundState.photo)
 
     val performShare: () -> Unit = {
         scope.launch {
@@ -196,6 +204,21 @@ fun ShareSummaryDialog(
                         choice = shownData.resolvedChoice(),
                         onCustomize = templateState.customize,
                         onReset = templateState.resetCustomization,
+                        hasPhoto = shownData.backgroundPhoto() != null,
+                    )
+                    ShareBackgroundControls(
+                        hasPhoto = backgroundState.photo != null,
+                        appliesToTemplate = shownData.resolvedChoice().template.worksOnPhoto,
+                        failed = photoFailed,
+                        onChoose = {
+                            photoFailed = false
+                            photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        },
+                        onRemove = {
+                            photoFailed = false
+                            backgroundState.remove()
+                        },
+                        modifier = Modifier.padding(top = Spacing.md),
                     )
                 }
 

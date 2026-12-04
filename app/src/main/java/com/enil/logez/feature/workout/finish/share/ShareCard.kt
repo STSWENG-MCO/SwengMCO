@@ -2,10 +2,13 @@ package com.enil.logez.feature.workout.finish.share
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import com.enil.logez.core.designsystem.LogEzTheme
 import com.enil.logez.core.domain.calc.RegionShare
 import com.enil.logez.core.domain.model.MuscleDiagramVariant
 import com.enil.logez.core.domain.model.MuscleGroup
+import com.enil.logez.core.domain.model.ShareBackground
 import com.enil.logez.core.domain.model.ShareTemplate
 import com.enil.logez.core.domain.model.ShareTemplateChoice
 import com.enil.logez.core.domain.model.WorkoutStructure
@@ -43,6 +46,8 @@ data class ShareCardData(
     /** Completed sets per primary muscle group, for the Muscles template. */
     val muscleSets: Map<MuscleGroup, Int> = emptyMap(),
     val streak: ShareStreak? = null,
+    /** The user's chosen background photo, already decoded; null draws the template's own ground. */
+    val backgroundImage: ImageBitmap? = null,
 )
 
 /**
@@ -115,9 +120,13 @@ fun ShareCard(
     modifier: Modifier = Modifier,
 ) {
     val choice = data.resolvedChoice()
+    val photo = data.backgroundPhoto()
+    // On a photo the text follows the Light/Dark text choice, exactly like the Clear ground.
+    val customization = if (photo != null) choice.customization.copy(background = ShareBackground.CLEAR) else choice.customization
+    val scrim = if (inkIsLight(ShareBackground.CLEAR, choice.customization.textTone)) Color.Black else Color.White
     LogEzTheme {
-        val palette = sharePalette(choice.customization)
-        TemplateFrame(format, palette, modifier) {
+        val palette = sharePalette(customization)
+        TemplateFrame(format, palette, modifier, photo = photo, photoScrim = scrim) {
             when (choice.template) {
                 ShareTemplate.STACK -> StackLayout(data, choice, palette)
                 ShareTemplate.NUMBER -> NumberLayout(data, choice, palette)
@@ -136,3 +145,6 @@ fun ShareCard(
         }
     }
 }
+
+/** The photo, but only behind a template designed for one; the others keep their plain ground. */
+internal fun ShareCardData.backgroundPhoto(): ImageBitmap? = backgroundImage?.takeIf { resolvedChoice().template.worksOnPhoto }
