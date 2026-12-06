@@ -624,6 +624,13 @@
     <string name="share_custom_show">Show</string>
     <string name="share_custom_details">Details</string>
     <string name="share_custom_number">Big number</string>
+    <string name="share_background_title">Background photo</string>
+    <string name="share_background_choose">Choose photo</string>
+    <string name="share_background_replace">Replace photo</string>
+    <string name="share_background_remove">Remove photo</string>
+    <string name="share_background_failed">Couldn\'t use that photo. Try another one.</string>
+    <string name="share_background_covers">Your photo covers the background colour.</string>
+    <string name="share_background_not_applied">This layout keeps a plain background. Pick another layout to use your photo.</string>
     <string name="share_bg_dark">Dark</string>
     <string name="share_bg_lime">Lime</string>
     <string name="share_bg_light">Light</string>

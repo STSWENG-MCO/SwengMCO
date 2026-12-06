@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -73,6 +74,7 @@ import com.enil.logez.feature.workout.finish.share.ShareRecord
 import com.enil.logez.feature.workout.finish.share.ShareSplit
 import com.enil.logez.feature.workout.finish.share.ShareStreak
 import com.enil.logez.feature.workout.finish.share.ShareSummaryDialog
+import com.enil.logez.feature.workout.finish.share.rememberShareBackgroundState
 import com.enil.logez.feature.workout.finish.share.rememberShareTemplateState
 
 /**
@@ -98,6 +100,7 @@ fun WorkoutSummaryScreen(
     var showShareDialog by rememberSaveable { mutableStateOf(false) }
     var showFullMap by rememberSaveable { mutableStateOf(false) }
     val templateState = rememberShareTemplateState(if (uiState.isGpsTracked) WorkoutKind.GPS_TRACKED else WorkoutKind.STRENGTH)
+    val backgroundState = rememberShareBackgroundState()
     BackHandler(onBack = onDone)
     // Heart rate often reaches Health Connect after Save; coming back here (for instance after
     // opening Samsung Health to sync the watch) looks again and adds whatever arrived.
@@ -121,7 +124,7 @@ fun WorkoutSummaryScreen(
                     if (uiState.isGpsTracked) {
                         GpsSummarySlide(slide, uiState, onOpenMap = { showFullMap = true })
                     } else {
-                        StrengthSummarySlide(slide, uiState, shareChoice = templateState.choice)
+                        StrengthSummarySlide(slide, uiState, shareChoice = templateState.choice, sharePhoto = backgroundState.photo)
                     }
                 }
                 SummaryActions(onShare = { showShareDialog = true }, onDone = onDone)
@@ -212,6 +215,7 @@ internal fun StrengthSummarySlide(
     slide: SummarySlide,
     uiState: WorkoutSummaryUiState,
     shareChoice: ShareTemplateChoice? = null,
+    sharePhoto: ImageBitmap? = null,
 ) {
     Column(
         modifier =
@@ -223,7 +227,7 @@ internal fun StrengthSummarySlide(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         when (slide) {
-            SummarySlide.OVERVIEW -> StrengthOverview(uiState, shareChoice)
+            SummarySlide.OVERVIEW -> StrengthOverview(uiState, shareChoice, sharePhoto)
             SummarySlide.MUSCLES -> {
                 SlideHeading(stringResource(R.string.analytics_body_title))
                 Row(
@@ -267,9 +271,13 @@ internal fun StrengthSummarySlide(
 private fun StrengthOverview(
     uiState: WorkoutSummaryUiState,
     shareChoice: ShareTemplateChoice?,
+    sharePhoto: ImageBitmap?,
 ) {
     // The saved template, drawn by the same composable as the share preview and export.
-    ShareCardOverview(uiState.toShareCardData().copy(choice = shareChoice), Modifier.padding(top = Spacing.md))
+    ShareCardOverview(
+        uiState.toShareCardData().copy(choice = shareChoice, backgroundImage = sharePhoto),
+        Modifier.padding(top = Spacing.md),
+    )
 
     if (uiState.routePoints.isNotEmpty()) {
         // M21c: the real offline map (decisions.md 2026-09-10).
